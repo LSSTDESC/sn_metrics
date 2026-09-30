@@ -297,7 +297,8 @@ class SNObsStratPixel:
                 """
                 self.outdf.to_hdf(self.outName, key='SN', 
                                   append=True, 
-                                  min_itemsize = { 'filter_seq' : 70 })
+                                  min_itemsize = { 'filter_seq' : 70,
+                                                  'field':7 })
                 excpt = False
             except (RuntimeError, TypeError, NameError) as err:
                 print('err', err)
