@@ -85,9 +85,21 @@ class SNObsStratPixel:
         else:
             obs = pd.DataFrame.from_records(dataSlice)
 
-        obs['year'] = (obs['observationStartMJD'] - obs['lsst_start'])/365.+1
+        """
+        obs['diff_start'] = (obs['observationStartMJD'] - obs['lsst_start'])
+        obs['diff_start'] = obs['diff_start'].astype(int)
+        obs['year'] = (obs['diff_start']%365)+1
+        """
+        obs['year'] = obs['night']/365+1
         obs['year'] = obs['year'].astype(int)
 
+        """
+        obs['year_old'] = (obs['observationStartMJD'] - obs['lsst_start'])/365.+1
+        obs['year_old'] = obs['year_old'].astype(int)
+        """
+        
+        #print(obs[['diff_start','year','year_old','night']])
+        
         df_out_a = obs.groupby(['healpixID', 'pixRA', 'pixDec']).apply(
             lambda x: self.get_info(x),include_groups=False).reset_index()
         df_out_a[self.timescale] = -1
