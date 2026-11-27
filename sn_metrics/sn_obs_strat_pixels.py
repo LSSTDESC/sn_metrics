@@ -92,6 +92,8 @@ class SNObsStratPixel:
         """
         obs['year'] = obs['night']/365+1
         obs['year'] = obs['year'].astype(int)
+        
+        obs['year_float'] = obs['night']/365.+1.
 
         """
         obs['year_old'] = (obs['observationStartMJD'] - obs['lsst_start'])/365.+1
@@ -101,8 +103,9 @@ class SNObsStratPixel:
         #print(obs[['diff_start','year','year_old','night']])
         
         df_out_a = obs.groupby(['healpixID', 'pixRA', 'pixDec']).apply(
-            lambda x: self.get_info(x),include_groups=False).reset_index()
+            lambda x: self.get_info_indiv(x),include_groups=False).reset_index()
         df_out_a[self.timescale] = -1
+        df_out_a['year_frac'] = -1.0
 
         df_out_a = df_out_a.drop(['level_3'], axis=1)
         df_out_b = obs.groupby(['healpixID', 'pixRA', 'pixDec',
@@ -118,7 +121,42 @@ class SNObsStratPixel:
             self.dump()
             self.outdf = pd.DataFrame()
 
-    def get_info(self, grp):
+    def get_info(self,grp,mjdCol='year_float'):
+        """
+        Method to get info vs year frac
+
+        Parameters
+        ----------
+        grp : pandas df
+            Data to process.
+        mjdCol : str, optional
+            column for the loop. The default is 'year_float'.
+
+        Returns
+        -------
+        df : pandas df
+            Output data.
+
+        """
+        
+        year = grp.name[3]
+        
+        delta_year = 0.1
+        years_ref = np.arange(year+delta_year,year+delta_year+1,delta_year)
+        
+        df = pd.DataFrame()
+        for yy in years_ref:
+            yy = np.round(yy,1)
+            idx = grp[mjdCol] < yy
+            sel = grp[idx]
+            if len(sel) > 0:
+                rr = self.get_info_indiv(sel)
+                rr['year_frac'] = yy
+                df = pd.concat((df,rr))
+        
+        return df
+
+    def get_info_indiv(self, grp):
         """
         Method to get infos
 
