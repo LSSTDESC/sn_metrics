@@ -48,6 +48,7 @@ class SNObsStratPixel:
         checkDir(outDir)
 
         self.outName = '{}/{}.hdf5'.format(outDir, prodID)
+        self.outName_main = '{}/{}.hdf5'.format(outDir, prodID)
         if os.path.isfile(self.outName):
             os.system('rm {}'.format(self.outName))
 
@@ -78,6 +79,7 @@ class SNObsStratPixel:
 
         """
 
+        self.outName =self.outName_main.replace('.hdf5','_{}.hdf5'.format(imulti))
         fieldName = np.unique(dataSlice['field'])[0]
         # grab seasons
         if self.timescale == 'season':
